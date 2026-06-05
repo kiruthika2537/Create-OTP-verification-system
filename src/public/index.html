@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OTP Verification Demo</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 40px; }
+    label { display: block; margin-top: 16px; }
+    input[type="text"] { width: 300px; padding: 8px; margin-top: 4px; }
+    button { margin-top: 16px; padding: 10px 16px; }
+    .notice { margin-top: 20px; color: #333; }
+    .error { color: red; }
+    .success { color: green; }
+  </style>
+</head>
+<body>
+  <h1>OTP Verification Demo</h1>
+  <p>Enter an email address or phone number as your identifier.</p>
+
+  <div>
+    <label for="identifier">Identifier</label>
+    <input id="identifier" type="text" placeholder="email@example.com or +1234567890" />
+    <button id="requestOtp">Request OTP</button>
+  </div>
+
+  <div>
+    <label for="otp">OTP Code</label>
+    <input id="otp" type="text" placeholder="Enter OTP" />
+    <button id="verifyOtp">Verify OTP</button>
+  </div>
+
+  <div class="notice" id="message"></div>
+
+  <script>
+    const messageEl = document.getElementById('message');
+
+    async function postJson(url, body) {
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+      return res.json();
+    }
+
+    document.getElementById('requestOtp').addEventListener('click', async () => {
+      const identifier = document.getElementById('identifier').value.trim();
+      if (!identifier) {
+        messageEl.textContent = 'Please enter an identifier.';
+        messageEl.className = 'notice error';
+        return;
+      }
+
+      const response = await postJson('/api/request-otp', { identifier });
+      if (response.error) {
+        messageEl.textContent = response.error;
+        messageEl.className = 'notice error';
+      } else {
+        messageEl.textContent = response.message;
+        messageEl.className = 'notice success';
+      }
+    });
+
+    document.getElementById('verifyOtp').addEventListener('click', async () => {
+      const identifier = document.getElementById('identifier').value.trim();
+      const otp = document.getElementById('otp').value.trim();
+      if (!identifier || !otp) {
+        messageEl.textContent = 'Please enter both identifier and OTP.';
+        messageEl.className = 'notice error';
+        return;
+      }
+
+      const response = await postJson('/api/verify-otp', { identifier, otp });
+      if (response.error) {
+        messageEl.textContent = response.error;
+        messageEl.className = 'notice error';
+      } else {
+        messageEl.textContent = response.message;
+        messageEl.className = 'notice success';
+      }
+    });
+  </script>
+</body>
+</html>

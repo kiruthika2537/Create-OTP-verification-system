@@ -1,0 +1,18 @@
+{
+  "name": "otp-verification-system",
+  "version": "1.0.0",
+  "description": "Simple OTP verification system with request and verify endpoints.",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "nodemon src/server.js"
+  },
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.18.4"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.1"
+  }
+}
